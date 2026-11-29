@@ -56,3 +56,45 @@ let perimeter = 2 * (length + width);
 
 // Geben Sie die Ergebnisse aus
 console.log("The area is: " + area + " and the perimeter is: " + perimeter);
+
+
+
+//Übungsaufgabe 26: Typkonvertierung
+/*Es sind mehrere Variablen mit unterschiedlichen Werten vorgegeben. Die Aufgabe ist es, jeden Platzhalter null zu ersetzen 
+und im Startcode den passenden Umwandlungsaufruf einzusetzen:
+
+- Wandeln Sie Sie den String '42' mit Boolean() in einen Boolean um.
+- Wandeln Sie die Zahl 0 mit Boolean() in einen Boolean um.
+- Wandeln Sie die Zahl 7 mit Boolean() in einen Boolean um.
+- Wandeln Sie den leeren String '' mit Boolean() in einen Boolean um.
+- Wandle Sie den Boolean true mit String() in einen String um.
+- Wandeln die Zahl 123 mit String() in einen String um.
+
+Um beispielsweise stringValue in einen Boolean umzuwandeln, ersetzen Sie null durch Boolean(stringValue), sodass die Zeile so lautet:
+console.log("Boolean('42'): ", Boolean(stringValue));*/
+
+//Gegeben:
+const stringValue = '42';
+const zeroNumber = 0;
+const positiveNumber = 7;
+const emptyString = '';
+const boolValue = true;
+const numValue = 123;
+
+// WandelnstringValue in einen booleschen Wert um und gib das Ergebnis in der Konsole aus
+console.log("Boolean('42'): ", Boolean(stringValue));
+
+// Wandeln zeroNumber in einen booleschen Wert um und gib das Ergebnis in der Konsole aus
+console.log("Boolean(0): ", Boolean(zeroNumber));
+
+// Wandeln positiveNumber in einen booleschen Wert um und gib das Ergebnis in der Konsole aus
+console.log("Boolean(7): ", Boolean(positiveNumber));
+
+// Wandeln emptyString in einen booleschen Wert um und gib das Ergebnis in der Konsole aus
+console.log("Boolean(''): ", Boolean(emptyString));
+
+// Wandeln boolValue in eine Zeichenkette um und gib das Ergebnis in der Konsole aus
+console.log("String(true): ", String(boolValue));
+
+// Wandeln numValue in eine Zeichenkette um und gib das Ergebnis in der Konsole aus
+console.log("String(123): ", String(numValue));
