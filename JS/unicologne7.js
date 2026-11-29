@@ -15,3 +15,17 @@ if (rnd % 2 === 0) {
 } else {
     console.log("The number is odd.");
 }
+
+
+
+//Übungsaufgabe 24: Typkonvertierung 
+//Gegeben sind zwei Zeichenfolgen var1 und var2. Wandle sie in Gleitkommazahlen um und gib das Produkt der beiden aus.
+
+//Gegeben:
+let var1 = inp[0] // Diese Zeile nicht ändern
+let var2 = inp[1] // Diese Zeile nicht ändern
+
+//Neuer Code:
+var1 = parseFloat(var1)
+var2 = parseFloat(var2)
+console.log(var1 * var2)
