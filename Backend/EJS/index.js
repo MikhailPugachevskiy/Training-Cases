@@ -32,10 +32,14 @@ app.get('/rand', (req, res) => {
     res.render('random', { num })
 })
 
+/*
+- Das zweite Argument von res.render ist ein Objekt. Jeder Schlüssel wird im Template zu einer Variablen.
+- { num } ist die Kurzform von { num: num }. { rand: num } würde im Template rand heißen.
+- Nicht übergebene Variablen führen zu ... is not defined.*/
+
 app.listen(3000, () => {
     console.log("LISTENING ON PORT 3000")
 })
-
 
 //npm i ejs installieren. Man braucht kein require('ejs'), Express lädt es selbst.
 
