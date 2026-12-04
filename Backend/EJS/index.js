@@ -5,6 +5,14 @@ const redditData = require('./data.json');
 
 app.use(express.static(path.join(__dirname, '/public')))
 
+/*
+- express.static ist eine Middleware: Code, der zwischen Request und Response läuft (kommt später ausführlich).
+- Der Ordner public selbst wird nicht ausgeliefert, sondern sein Inhalt. Deshalb /app.css und nicht /public/app.css.
+- Liegt die Datei in public/css/, heißt der Link /css/bootstrap.min.css.
+- Zum Testen ruft man http://localhost:3000/app.css direkt im Browser auf.
+- Auch hier path.join(__dirname, ...), damit es von jedem Startordner funktioniert.
+- Der Ordnername public ist nur Konvention.
+
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, '/views'))
 
