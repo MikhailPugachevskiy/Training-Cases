@@ -27,6 +27,21 @@ app.get('/r/:subreddit', (req, res) => {
     }
 })
 
+/*
+- require('./data.json') lädt JSON direkt als JavaScript-Objekt.
+- redditData[subreddit] greift mit eckigen Klammern auf den Schlüssel zu, der aus der URL kommt (soccer, chickens, mightyharvest).
+- { ...data } verteilt alle Eigenschaften einzeln (name, subscribers, description, posts). So schreibst du im Template name statt data.name.
+- Gibt es den Subreddit nicht, ist data undefined. Ohne if (data) käme ein Fehler. Hier wird stattdessen notfound gerendert.
+- Im Template wird eine Schleife über posts mit einer Bedingung kombiniert:
+    <% for(let post of posts) { %>
+    <article>
+        <p><%= post.title %> - <b><%= post.author %></b></p>
+        <% if(post.img) { %>
+        <img src="<%= post.img %>" alt="">
+        <% } %>
+    </article>
+    <% } %> */
+
 app.get('/rand', (req, res) => {
     const num = Math.floor(Math.random() * 10) + 1;
     res.render('random', { num })
