@@ -1,4 +1,4 @@
-- Problem: Ohne Templates bräuchtest du für jeden Subreddit eine eigene HTML-Datei, obwohl alle gleich aufgebaut sind.
+- Problem: Ohne Templates bräuchte man für jeden Subreddit eine eigene HTML-Datei, obwohl alle gleich aufgebaut sind.
 
 - Template = HTML mit Lücken wie bei „Mad Libs“. Express füllt die Lücken zur Laufzeit mit Daten.
 
@@ -11,3 +11,15 @@
 - Static Assets (CSS, JS, Bilder) werden mit express.static ausgeliefert.
 
 - Partials sind wiederverwendbare Template-Teile (Head, Navbar, Footer), damit du nichts kopieren musst.
+
+- <%= ... %> gibt einen Wert aus (HTML wird escaped, also als Text angezeigt).
+
+- <% ... %> führt JavaScript nur aus, ohne etwas auszugeben. Damit baust du if, else und Schleifen.
+
+- <%- ... %> gibt ohne Escaping aus, wird für include gebraucht.
+
+- Jede Zeile JavaScript braucht ihre eigenen <% %>-Klammern. Klammern wie { und } müssen sich trotzdem schließen, sonst Syntaxfehler.
+
+- Zuerst schreibt man zuerst das reine JavaScript und setzt danach die Tags drumherum.
+
+- Für kurze Werte ist der ternäre Operator mit <%= %> praktisch. Für mehrzeiliges HTML ist if/else besser.
