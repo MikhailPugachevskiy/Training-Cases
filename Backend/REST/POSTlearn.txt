@@ -1,0 +1,141 @@
+KAPITEL 35 – DEFINING RESTFUL ROUTES (Section 35)
+
+1. GET vs. POST
+• Beides HTTP-Verben (Methoden); Regeln sind Konventionen, keine Pflicht
+• GET: Daten holen/anzeigen, Daten im Query String (in der URL sichtbar, bookmarkbar),
+  URL-Länge begrenzt (ca. 2048 Zeichen), keine Nebenwirkungen auf dem Server
+• POST: Daten senden/erstellen, Daten im Request Body (nicht in der URL),
+  beliebige Menge und Art (auch JSON)
+• Gleicher Pfad, anderes Verb → andere Antwort möglich
+  app.get('/tacos', ...) und app.post('/tacos', ...)
+• Ohne passende Route: "Cannot GET /..." bzw. "Cannot POST /..."
+• Formular: method="get" oder "post", action = Ziel-URL (Standard ist GET)
+
+2. REQUEST BODY LESEN
+• req.body ist standardmäßig undefined, Express muss das Format kennen
+▶ app.use(express.urlencoded({ extended: true }));
+  = parst Formulardaten aus dem Browser
+▶ app.use(express.json());
+  = parst JSON (Postman, später Axios/fetch)
+• Beides in Express eingebaut, nichts zu installieren
+• app.use läuft bei jedem Request (Middleware, später mehr)
+• name-Attribute der Eingabefelder = Schlüssel in req.body
+• Nur benötigte Felder per Destructuring holen: const { username, comment } = req.body;
+• Test ohne Formular: Postman oder curl
+  curl -X POST -d "meat=pork&qty=1" http://localhost:3000/tacos
+
+3. WAS IST REST?
+• REST = REpresentational State Transfer, Architekturstil für verteilte Systeme
+  (Roy Fielding, Dissertation 2000, Kapitel 5)
+• Regelwerk, wie Client und Server kommunizieren; "RESTful" = hält sich daran
+• Wichtige Regeln: Client und Server getrennt, zustandslos (jeder Request für sich),
+  Caching, einheitliche Schnittstelle (einheitliches URL-Muster + HTTP-Verben),
+  Schichtensystem
+• Resource = Entität, auf die zugegriffen wird (Tweet, Nutzer, Bild, Kommentar)
+• Idee: Daten als Ressourcen behandeln, die per CRUD bearbeitet werden
+• Beispiele aus der Praxis: GitHub-Gist-API, Instagram-API
+• Das Muster hier ist EINE gängige Umsetzung, nicht die einzige
+
+4. DIE SIEBEN RESTFUL-ROUTEN (Ressource: comments)
+  Index   GET    /comments             alle anzeigen
+  New     GET    /comments/new         Formular für neuen Eintrag
+  Create  POST   /comments             neuen Eintrag speichern
+  Show    GET    /comments/:id         einen Eintrag anzeigen
+  Edit    GET    /comments/:id/edit    Formular zum Bearbeiten
+  Update  PATCH  /comments/:id         Eintrag ändern
+  Destroy DELETE /comments/:id         Eintrag löschen
+• Pfad = Name der Ressource im Plural; ID nur, wenn ein einzelner Eintrag gemeint ist
+• Namen kommen aus Ruby on Rails, sind kein Standard
+• New und Edit liefern nur Formulare, bei reinen JSON-APIs nicht nötig
+• Feste Route (/comments/new) VOR der Route mit Parameter (/comments/:id) definieren
+
+5. SETUP (RESTDemo)
+▶ npm i express ejs method-override uuid
+• Reihenfolge in index.js: urlencoded, json, methodOverride, views/view engine, Daten, Routen
+• Fake-Datenbank: Array im Arbeitsspeicher (let comments = [...]);
+  bei Neustart (auch durch nodemon) sind Änderungen und IDs weg
+
+6. INDEX UND NEW/CREATE
+  app.get('/comments', (req, res) => { res.render('comments/index', { comments }) })
+  app.get('/comments/new', (req, res) => { res.render('comments/new') })
+  app.post('/comments', (req, res) => {
+      const { username, comment } = req.body;
+      comments.push({ username, comment, id: uuid() });
+      res.redirect('/comments');
+  })
+• Formular: <form action="/comments" method="post"> mit name="username" und name="comment"
+• Zwei Routen pro Erstellen: eine liefert das Formular, eine nimmt die Daten entgegen
+
+7. REDIRECT
+▶ res.redirect('/comments')
+  • Status 302 + Header Location, Browser stellt automatisch eine zweite GET-Anfrage
+  • Verhindert doppeltes Absenden beim Neuladen ("Formular erneut senden")
+  • Aus allen nicht-GET-Routen (Create, Update, Delete) weiterleiten
+  • Bei JSON-APIs stattdessen Erfolgsmeldung senden
+
+8. SHOW UND IDs
+  app.get('/comments/:id', (req, res) => {
+      const { id } = req.params;
+      const comment = comments.find(c => c.id === id);
+      res.render('comments/show', { comment });
+  })
+• ID muss eindeutig und stabil sein (Zahl, UUID, Username, Slug)
+• req.params liefert Strings; Zahlen-IDs mit parseInt() vergleichen
+• find liefert das erste Treffer-Element oder undefined (ID nicht gefunden → Fehler,
+  Fehlerbehandlung kommt später)
+
+9. UUID
+▶ const { v4: uuid } = require('uuid');
+  • uuid() = neue, universell eindeutige ID (Universally Unique Identifier)
+  • Destructuring mit Umbenennung: v4 → uuid
+  • Sehr ähnlich zu IDs aus MongoDB (kommt bald)
+• Hinweis: neuere uuid-Versionen können reine ES-Module sein; bei Fehler uuid@8
+  installieren oder crypto.randomUUID() (in Node eingebaut) nutzen
+
+10. UPDATE MIT PATCH
+  app.patch('/comments/:id', (req, res) => {
+      const { id } = req.params;
+      const foundComment = comments.find(c => c.id === id);
+      foundComment.comment = req.body.comment;
+      res.redirect('/comments');
+  })
+• PATCH = Teil ändern (nur der neue Text im Body)
+• PUT = Ressource komplett ersetzen (ganzer Kommentar im Body)
+• Praktisch werden beide oft gemischt; es gibt auch app.put
+• Testen im Browser nicht möglich → Postman oder curl
+  curl -X PATCH -d "comment=meow" http://localhost:3000/comments/ID
+
+11. EDIT-FORMULAR UND METHOD-OVERRIDE
+• Problem: HTML-Formulare können nur GET und POST senden
+▶ npm i method-override
+▶ const methodOverride = require('method-override');
+▶ app.use(methodOverride('_method'));
+  • Vor den Routen einbinden; überschreibt standardmäßig nur POST-Requests
+  • Formular sendet POST, die URL trägt den Wunsch-Verb:
+    <form method="POST" action="/comments/<%= comment.id %>?_method=PATCH">
+  • Express behandelt den Request dann als PATCH
+  • Alternative: Header X-HTTP-Method-Override
+  • Name _method frei wählbar, Unterstrich verhindert Konflikte
+• Edit-Route: app.get('/comments/:id/edit', ...) rendert Formular mit vorbefülltem Text
+• Textarea hat kein value-Attribut: <textarea name="comment"><%= comment.comment %></textarea>
+• action zeigt auf /comments/ID, NICHT auf /comments/ID/edit
+
+12. DELETE
+  app.delete('/comments/:id', (req, res) => {
+      const { id } = req.params;
+      comments = comments.filter(c => c.id !== id);
+      res.redirect('/comments');
+  })
+• filter erzeugt ein neues Array ohne den Eintrag → comments muss let sein, nicht const
+• Formular nur mit Button: <form method="POST" action="/comments/<%= comment.id %>?_method=DELETE">
+• Nach dem Löschen auf /comments weiterleiten (Show-Seite existiert nicht mehr)
+
+13. TYPISCHE FEHLER
+• req.body undefined: Body-Parser fehlt
+• Daten kommen nicht an: name-Attribut fehlt oder method="post" fehlt
+• /comments/new steht unter /comments/:id → "new" wird als ID gelesen
+• Cannot PATCH/DELETE: method-override fehlt/zu spät/falsch geschrieben, Formular nicht POST, falscher Pfad
+• Cannot read properties of undefined: ID existiert nicht (z. B. nach Neustart)
+• id is not defined: req.params vergessen
+• Assignment to constant variable: let statt const bei comments
+• ID-Typ: String aus req.params gegen Zahl vergleichen
