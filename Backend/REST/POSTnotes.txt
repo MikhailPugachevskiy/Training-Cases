@@ -1,6 +1,0 @@
-- Dieselbe URL kann für GET und POST zwei verschiedene Antworten haben.
-- GET: Daten stehen im Query String der URL, sind sichtbar und bookmarkbar. Die URL-Länge ist begrenzt (Colt nennt etwa 2048 Zeichen). Für Anzeigen, Suchen, Filtern, ohne Nebenwirkung.
-- POST: Daten stehen im Request Body, nicht in der URL. Beliebige Menge und Art, auch JSON. Für Erstellen, Registrieren, Hochladen.
-- Das sind Konventionen, keine Pflicht. Man könnte mit GET auch etwas erstellen, sollte es aber nicht.
-- getpost.html öffnet man direkt als Datei im Browser. Die Formulare schicken ihre Anfrage an den laufenden Server, deshalb braucht action die volle Adresse http://localhost:3000/....
-- Ohne app.post bekommst du bei POST: „Cannot POST /tacos“.

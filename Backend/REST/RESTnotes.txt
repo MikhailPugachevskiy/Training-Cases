@@ -1,0 +1,70 @@
+1. GET vs. POST und getpost.html
+
+<form action="http://localhost:3000/tacos" method="get"> ...
+<form action="http://localhost:3000/tacos" method="post"> ...
+
+app.get('/tacos', (req, res) => { res.send("GET /tacos response") })
+app.post('/tacos', (req, res) => { ... })
+
+- Dieselbe URL kann für GET und POST zwei verschiedene Antworten haben.
+- GET: Daten stehen im Query String der URL, sind sichtbar und bookmarkbar. Die URL-Länge ist begrenzt (Colt nennt etwa 2048 Zeichen). Für Anzeigen, Suchen, Filtern, ohne Nebenwirkung.
+- POST: Daten stehen im Request Body, nicht in der URL. Beliebige Menge und Art, auch JSON. Für Erstellen, Registrieren, Hochladen.
+- Das sind Konventionen, keine Pflicht. Man könnte mit GET auch etwas erstellen, sollte es aber nicht.
+- getpost.html öffnet man direkt als Datei im Browser. Die Formulare schicken ihre Anfrage an den laufenden Server, deshalb braucht action die volle Adresse http://localhost:3000/....
+- Ohne app.post bekommst du bei POST: „Cannot POST /tacos“.
+
+
+2. Request Body lesen
+
+app.use(express.urlencoded({ extended: true }))
+app.use(express.json())
+
+app.post('/tacos', (req, res) => {
+    const { meat, qty } = req.body;
+    res.send(`OK, here are your ${qty} ${meat} tacos`)
+})
+- req.body ist standardmäßig undefined. Express weiß nicht, in welchem Format die Daten ankommen.
+- express.urlencoded(...) parst Formulardaten aus dem Browser.
+- express.json() parst JSON (z. B. aus Postman oder später Axios).
+- Beides ist in Express eingebaut, man installiert nichts.
+- app.use läuft bei jedem Request. Das ist Middleware, kommt in Section 40 ausführlich.
+- extended: true heißt: Verschachtelte Daten sind erlaubt. Aus Wissen: Der Standard ist in Express 5 false, deshalb setzt die Zip es ausdrücklich.
+- Schickt man JSON ohne express.json(), siehst man „undefined undefined tacos“.
+
+Test ohne Postman:
+curl -X POST -d "meat=pork&qty=1" http://localhost:3000/tacos
+curl -X POST -H "Content-Type: application/json" -d '{"meat":"carne asada","qty":4}' http://localhost:3000/tacos
+
+
+3. Setup in RESTDemo/index.js
+
+const methodOverride = require('method-override')
+const { v4: uuid } = require('uuid');
+app.use(express.urlencoded({ extended: true }))
+app.use(express.json())
+app.use(methodOverride('_method'))
+app.set('views', path.join(__dirname, 'views'))
+app.set('view engine', 'ejs')
+let comments = [ { id: uuid(), username: 'Todd', comment: 'lol that is so funny!' }, ... ]
+
+- Die Reihenfolge ist: Body-Parser, method-override, EJS, Daten. Alles steht vor den Routen.
+- comments ist eine Fake-Datenbank: ein Array im Arbeitsspeicher. Bei jedem Neustart (auch durch nodemon) sind neue Einträge weg und alle IDs neu.
+- Mit let statt const, weil comments später neu zugewiesen wird (Delete).
+- { v4: uuid } ist Destructuring mit Umbenennung: Aus v4 wird uuid.
+- uuid() liefert eine lange, eindeutige ID (Universally Unique Identifier), ähnlich wie später bei MongoDB.
+
+
+4. Index
+
+app.get('/comments', (req, res) => {
+    res.render('comments/index', { comments });
+})
+
+<% for(let c of comments) {%>
+<li><%=c.comment%> - <b><%=c.username%></b>
+    <a href="/comments/<%= c.id %>">details</a></li>
+<% }%>
+
+- Rendert die Datei views/comments/index.ejs und schleift über alle Kommentare (Section 34).
+- Der Link /comments/<%= c.id %> führt zur Show-Seite des jeweiligen Kommentars.
+- Index heißt: mehrere Einträge einer Ressource zeigen, nicht unbedingt alle (Reddit zeigt z. B. nur die ersten paar).
