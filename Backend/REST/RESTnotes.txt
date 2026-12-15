@@ -68,3 +68,26 @@ app.get('/comments', (req, res) => {
 - Rendert die Datei views/comments/index.ejs und schleift über alle Kommentare (Section 34).
 - Der Link /comments/<%= c.id %> führt zur Show-Seite des jeweiligen Kommentars.
 - Index heißt: mehrere Einträge einer Ressource zeigen, nicht unbedingt alle (Reddit zeigt z. B. nur die ersten paar).
+
+
+5. New und Create
+
+app.get('/comments/new', (req, res) => { res.render('comments/new'); })
+
+app.post('/comments', (req, res) => {
+    const { username, comment } = req.body;
+    comments.push({ username, comment, id: uuid() })
+    res.redirect('/comments');
+})
+
+<form action="/comments" method="post">
+    <input type="text" id="username" name="username">
+    <textarea id="comment" name="comment"></textarea>
+    <button>Submit</button>
+</form>
+
+- Zwei Routen: Eine liefert das Formular (GET), die andere nimmt die Daten entgegen (POST). Beide haben denselben Pfad /comments bzw. /comments/new.
+- Die name-Attribute der Eingabefelder sind die Schlüssel in req.body. Ohne name kommt nichts an (Colt vergaß es bei der textarea).
+- Ohne method="post" sendet das Formular GET und hängt die Daten an die URL.
+- Aus req.body nimmst du nur username und comment per Destructuring, nie das ganze Objekt. Sonst könnte jemand über Postman beliebige Zusatzfelder einschleusen.
+- Es gibt hier noch keine Fehlerbehandlung.
