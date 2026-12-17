@@ -91,3 +91,10 @@ app.post('/comments', (req, res) => {
 - Ohne method="post" sendet das Formular GET und hängt die Daten an die URL.
 - Aus req.body nimmst du nur username und comment per Destructuring, nie das ganze Objekt. Sonst könnte jemand über Postman beliebige Zusatzfelder einschleusen.
 - Es gibt hier noch keine Fehlerbehandlung.
+
+
+6. Redirect
+
+- res.redirect('/comments') schickt Status 302 und den Header Location. Der Browser stellt automatisch eine zweite Anfrage (GET) an die neue Adresse. Das sieht man im Network-Tab (zwei Einträge).
+- Warum? Würde man aus der POST-Route direkt etwas ausgeben, wiederholt ein Seiten-Neuladen den POST („Formular erneut senden?“). Das erzeugt doppelte Kommentare.
+- Faustregel: Aus allen nicht-GET-Routen (Create, Update, Delete) leitet man weiter. Bei einer JSON-API sendet man stattdessen eine Nachricht.
