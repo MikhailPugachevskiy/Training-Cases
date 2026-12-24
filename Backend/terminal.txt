@@ -23,7 +23,6 @@ Print Working Directory: pwd -> prints the path to the working directory (where 
 $ pwd <=
 /c/Users/mikha
 
-
 Change Directory: cd -> to change and move between folders
 mikha@LENOVOV15IWL UCRT64 ~
 $ cd Apple/ <=
