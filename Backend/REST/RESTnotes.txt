@@ -98,3 +98,17 @@ app.post('/comments', (req, res) => {
 - res.redirect('/comments') schickt Status 302 und den Header Location. Der Browser stellt automatisch eine zweite Anfrage (GET) an die neue Adresse. Das sieht man im Network-Tab (zwei Einträge).
 - Warum? Würde man aus der POST-Route direkt etwas ausgeben, wiederholt ein Seiten-Neuladen den POST („Formular erneut senden?“). Das erzeugt doppelte Kommentare.
 - Faustregel: Aus allen nicht-GET-Routen (Create, Update, Delete) leitet man weiter. Bei einer JSON-API sendet man stattdessen eine Nachricht.
+
+
+7. Show
+
+app.get('/comments/:id', (req, res) => {
+    const { id } = req.params;
+    const comment = comments.find(c => c.id === id);
+    res.render('comments/show', { comment })
+})
+
+- :id ist ein Path-Parameter (Section 33), find liefert den ersten passenden Kommentar.
+- Die ID muss eindeutig sein und immer denselben Eintrag treffen. Beispiele aus dem Netz: IMDb-Titel-ID, Pokémon-Nummer, Reddit-Post-ID.
+- IDs aus req.params sind Strings. Mit Zahlen-IDs müsstest du parseInt(id) nutzen. Mit UUIDs nicht mehr, deshalb fällt das in Lektion 379 weg.
+- Gibt es die ID nicht, ist comment undefined und die Seite stürzt ab. Fehlerbehandlung kommt später.
