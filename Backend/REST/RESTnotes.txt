@@ -180,3 +180,18 @@ HTML
 - Redirect nach /comments, weil die Show-Seite des gelöschten Kommentars nicht mehr existiert.
 - Bei einer echten Datenbank ist Löschen deutlich einfacher.
 - Ohne Schrägstrich am Anfang der Route (comments/:id) bekommst du „Cannot DELETE“.
+
+
+
+Typische Fehler
+
+- req.body ist undefined: express.urlencoded oder express.json fehlt.
+- Daten kommen nicht an: name-Attribut am Eingabefeld fehlt.
+- Formular sendet GET: method="post" fehlt.
+- /comments/new steht unter /comments/:id: Express hält new für eine ID. Die feste Route muss vor der mit Parameter stehen.
+- Cannot PATCH ... oder Cannot DELETE ...: method-override fehlt, ist nach den Routen eingebunden, _method ist falsch geschrieben, das Formular ist kein POST oder der Pfad stimmt nicht.
+- Cannot read properties of undefined (reading 'comment'): ID nicht gefunden, z. B. nach einem Serverneustart.
+- id is not defined: const { id } = req.params; fehlt.
+- Assignment to constant variable: comments ist const, muss aber let sein.
+- Cannot find module 'method-override' oder 'uuid': nicht installiert.
+- Zahlen-IDs mit === gegen den String aus req.params vergleichen.
