@@ -158,3 +158,25 @@ HTML
 - Der Wert in ?_method=... kann PATCH, PUT oder DELETE sein. Der Name _method ist frei wählbar, mit Unterstrich gibt es kaum Konflikte.
 - Eine textarea hat kein value-Attribut. Der vorbefüllte Text steht zwischen den Tags.
 - Die action zeigt auf /comments/ID, nicht auf /comments/ID/edit. Sonst: „Cannot PATCH /comments/…/edit“.
+
+
+
+10. Delete
+
+JS
+app.delete('/comments/:id', (req, res) => {
+    const { id } = req.params;
+    comments = comments.filter(c => c.id !== id);
+    res.redirect('/comments');
+})
+
+HTML
+<form method="POST" action="/comments/<%= comment.id %>?_method=DELETE">
+    <button>Delete</button>
+</form>
+
+- filter baut ein neues Array ohne den Kommentar. Deshalb musst du comments neu zuweisen (und let nutzen).
+- Das Formular braucht nur einen Button, weil keine Daten mitgeschickt werden.
+- Redirect nach /comments, weil die Show-Seite des gelöschten Kommentars nicht mehr existiert.
+- Bei einer echten Datenbank ist Löschen deutlich einfacher.
+- Ohne Schrägstrich am Anfang der Route (comments/:id) bekommst du „Cannot DELETE“.
