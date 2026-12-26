@@ -135,3 +135,26 @@ app.patch('/comments/:id', (req, res) => {
 - Testen im Browser geht nicht, dafür brauchst du Postman oder curl:
 - curl -X PATCH -d "comment=meow" http://localhost:3000/comments/DEINE-ID
 - Colt verändert hier direkt das Objekt im Array. In der Praxis meidet man das, hier hält er es der Einfachheit halber so.
+
+
+
+9. Edit-Formular und method-override
+
+JS
+app.get('/comments/:id/edit', (req, res) => {
+    const { id } = req.params;
+    const comment = comments.find(c => c.id === id);
+    res.render('comments/edit', { comment })
+})
+
+HTML
+<form method="POST" action="/comments/<%=comment.id%>?_method=PATCH">
+    <textarea name="comment"><%= comment.comment %></textarea>
+    <button>Save</button>
+</form>
+
+- Problem: HTML-Formulare im Browser können nur GET und POST senden, kein PATCH oder DELETE.
+- Lösung: Das Formular sendet POST an /comments/ID?_method=PATCH. methodOverride('_method') liest _method aus der URL und lässt Express den Request als PATCH behandeln.
+- Der Wert in ?_method=... kann PATCH, PUT oder DELETE sein. Der Name _method ist frei wählbar, mit Unterstrich gibt es kaum Konflikte.
+- Eine textarea hat kein value-Attribut. Der vorbefüllte Text steht zwischen den Tags.
+- Die action zeigt auf /comments/ID, nicht auf /comments/ID/edit. Sonst: „Cannot PATCH /comments/…/edit“.
