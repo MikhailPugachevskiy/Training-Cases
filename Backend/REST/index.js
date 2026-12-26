@@ -50,7 +50,11 @@ app.get('/comments/:id', (req, res) => {
     const { id } = req.params;
     const comment = comments.find(c => c.id === id);
     res.render('comments/show', { comment })
+})
 
+app.patch('/comments/:id', (req, res) => {
+    res.send('UPDATING SOMETHING!')
+    const comment = comments.find(c => c.id === id);
 })
 
 app.get('/tacos', (req, res) => {
