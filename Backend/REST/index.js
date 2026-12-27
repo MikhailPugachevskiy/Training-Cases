@@ -53,8 +53,11 @@ app.get('/comments/:id', (req, res) => {
 })
 
 app.patch('/comments/:id', (req, res) => {
-    res.send('UPDATING SOMETHING!')
-    const comment = comments.find(c => c.id === id);
+    const { id } = req.params;
+    const newCommentText = req.body.comment
+    const foundComment = comments.find(c => c.id === id);
+    foundComment.comment = newCommentText;
+    res.redirect('/comments')
 })
 
 app.get('/tacos', (req, res) => {
