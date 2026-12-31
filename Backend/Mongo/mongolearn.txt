@@ -1,0 +1,140 @@
+KAPITEL 36 – OUR FIRST DATABASE: MONGODB (Section 36)
+
+1. WARUM EINE DATENBANK?
+• Bisher: Array als "Fake-Datenbank", Daten sind nach Neustart weg
+• Datenbank = dauerhafte Speicherung (Persistenz)
+• Warum nicht einfach eine Datei? Datenbanken können
+  – große Datenmengen effizient speichern und abrufen
+  – Daten einfach einfügen, suchen, ändern, löschen (Filter, Sortierung)
+  – Sicherheit und Zugriffsrechte verwalten (Database Management System)
+  – meist gut skalieren
+• Wichtig: Persistenz und CRUD verstehen, Details zu SQL vs. NoSQL ergeben sich mit der Zeit
+
+2. SQL vs. NOSQL
+• SQL = Structured Query Language, relationale Datenbanken
+  – Tabellen mit festem Schema, vorher definiert
+  – Tabellen werden über IDs verknüpft (z. B. Kommentar enthält post_id)
+  – Beispiele: MySQL, Postgres, SQLite, Oracle, Microsoft SQL Server
+• NoSQL = kein SQL, sehr gemischte Gruppe
+  – Typen: Dokument, Key-Value, Graph, Spalten
+  – Beispiele: MongoDB, CouchDB, Neo4j, Cassandra, Redis
+• MongoDB = Dokumentdatenbank
+  – Daten als Dokumente (JSON-ähnlich), kein festes Schema
+  – Verwandtes kann im selben Dokument verschachtelt liegen (z. B. Kommentare im Post)
+  – Mehr Freiheit, aber nicht automatisch besser
+
+3. WARUM MONGODB?
+• Wir brauchen irgendeine Datenbank, Mongo ist verbreitet mit Node/Express
+  (MEAN-/MERN-Stack, M = Mongo, E = Express, N = Node)
+• Leicht für JavaScript-Kenner, kaum SQL-Konzepte nötig (Primary/Foreign Keys, Constraints)
+• Große Community und Dokumentation
+• Colt empfiehlt, später zusätzlich SQL (MySQL oder Postgres) zu lernen
+• Wir lernen nur die Grundlagen (Mongo allein füllt 30+ Stunden)
+
+4. INSTALLATION (WINDOWS)
+• MongoDB Community Server (.msi) installieren, am besten als Windows-Dienst
+• Shell mongosh SEPARAT installieren (nicht im Server enthalten)
+• Prüfen: mongosh --version
+• Standardadresse: mongodb://localhost:27017
+• MongoDB läuft nicht unter WSL
+• Optional: Compass (grafische Oberfläche)
+• Nicht zu lange hängenbleiben; Alternative: Mongo im Browser nutzen
+• Hinweis Kurs: Ab MongoDB 6 heißt der Befehl mongosh statt mongo
+• Der Server (mongod) muss im Hintergrund laufen, sonst Verbindungsfehler
+
+5. BSON
+• JSON = Textformat: langsam zu parsen, nicht platzsparend, wenige Datentypen
+• BSON = Binary JSON: kompakter, schneller, mehr Typen (Date, verschiedene Zahlentypen, Binärdaten)
+• Wir schreiben normales JavaScript-Objekt-Syntax, Mongo speichert intern als BSON
+
+6. BEGRIFFE
+• Database = Datenbereich pro App (z. B. animalShelter), mehrere unabhängig möglich
+• Collection = Gruppe ähnlicher Dokumente (z. B. dogs, cats), entsteht beim ersten Insert
+• Document = ein Datensatz (Objekt aus Feldern)
+• _id = automatisch erzeugter, eindeutiger Primärschlüssel (Typ ObjectId)
+• Cursor = Zeiger auf die Ergebnisse von find
+
+7. MONGO SHELL (mongosh)
+• Ähnlich wie die Node REPL, aber für die Datenbank; auch JavaScript möglich
+▶ mongosh            = Shell starten (Server muss laufen)
+▶ db                 = aktuelle Datenbank anzeigen (Standard: test)
+▶ show dbs           = alle Datenbanken anzeigen
+▶ use animalShelter  = Datenbank wählen (wird angelegt, wenn sie fehlt)
+▶ show collections   = Collections der aktuellen Datenbank
+▶ help               = Hilfe
+▶ exit               = Shell verlassen (Strg+C geht auch)
+• Neue Datenbank erscheint erst, wenn Daten gespeichert sind
+• Immer nur in EINER Datenbank gleichzeitig
+
+8. CREATE (EINFÜGEN)
+▶ db.dogs.insertOne({ name: "Charlie", age: 3, breed: "Corgi", catFriendly: true })
+▶ db.dogs.insertMany([ { ... }, { ... } ])
+• Schema: db.<collection>.<methode>(...)
+• Collection wird beim ersten Insert automatisch angelegt
+• insertOne = ein Objekt, insertMany = Array von Objekten
+• Antwort: acknowledged: true, insertedId(s)
+• Dokumente einer Collection dürfen verschiedene Felder haben (kein Schema erzwungen)
+• _id wird automatisch erzeugt, wenn nicht angegeben
+• Hinweis: Colt nutzt db.dogs.insert(...), in mongosh veraltet
+
+9. READ (FINDEN)
+▶ db.dogs.find()                                  = alle Dokumente
+▶ db.dogs.find({ breed: "Corgi" })               = nach Feld filtern
+▶ db.dogs.find({ catFriendly: true, age: 17 })   = mehrere Bedingungen (UND)
+▶ db.dogs.findOne({ catFriendly: true })         = nur das erste Treffer-Dokument
+• Groß-/Kleinschreibung zählt
+• Kein Treffer = leere Antwort, kein Fehler
+• find liefert einen Cursor, findOne das Dokument
+
+10. UPDATE (ÄNDERN)
+▶ db.dogs.updateOne({ name: "Charlie" }, { $set: { age: 4 } })
+▶ db.dogs.updateMany({ catFriendly: true }, { $set: { isAvailable: false } })
+• 1. Argument: Filter (welche Dokumente), 2. Argument: Update-Operator (was ändern)
+• Operatoren beginnen mit $
+• $set: Feld setzen/überschreiben, fehlt das Feld, wird es neu angelegt
+• Ohne Operator: Fehler "Update document requires atomic operators"
+• updateOne = erstes Treffer-Dokument, updateMany = alle
+• $currentDate: { lastChanged: true } setzt aktuelles Datum (BSON-Typ Date)
+• Mehrere Operatoren im selben Update kombinierbar
+• Antwort: matchedCount (gefunden), modifiedCount (geändert)
+• replaceOne ersetzt das ganze Dokument, _id bleibt
+
+11. DELETE (LÖSCHEN)
+▶ db.cats.deleteOne({ name: "Blue Steele" })
+▶ db.dogs.deleteMany({ isAvailable: false })
+▶ db.dogs.deleteMany({})
+  = löscht ALLES in der Collection (Vorsicht!)
+• Antwort: deletedCount
+• Filter mit Operatoren möglich, z. B. { age: { $gt: 20 } }
+
+12. VERSCHACHTELTE FELDER UND OPERATOREN
+• Dokument mit Unterdokument:
+  { name: "Rusty", personality: { catFriendly: true, childFriendly: true } }
+▶ db.dogs.find({ "personality.childFriendly": true })
+  = Punkt-Schreibweise IN ANFÜHRUNGSZEICHEN
+• Vergleich: $gt (größer), $gte (größer gleich), $lt (kleiner), $lte (kleiner gleich), $ne (ungleich)
+  Beispiel: db.dogs.find({ age: { $gt: 8 } })
+• Liste: $in (Wert ist in Liste), $nin (nicht in Liste)
+  Beispiel: { breed: { $in: ["Mutt", "Corgi"] } }
+• Logik: $or, $and, $not, $nor (Array mehrerer Bedingungen)
+  Beispiel: { $or: [ { "personality.catFriendly": true }, { age: { $lte: 2 } } ] }
+• Bedingungen lassen sich kombinieren
+• $ne kann bei großen Datenmengen langsam sein
+• Weitere Operatoren (Geodaten, Arrays) siehe Docs (Server → Reference → Operators)
+
+13. AUSBLICK (Folien)
+• Mongoose = ODM (Object Data Mapper): wandelt Dokumente in nutzbare JavaScript-Objekte um,
+  erlaubt Schema, Validierung und komplexe Abfragen in JavaScript (Section 37)
+• Express + Mongoose werden kombiniert
+• Middleware = Funktionen im Request/Response-Zyklus (Section 40)
+• Fehlerbehandlung in Express (Section 42)
+
+14. TYPISCHE FEHLER
+• Mongo-Befehle in Git Bash statt in mongosh
+• mongosh nicht installiert (separat!) oder nicht im PATH
+• Server läuft nicht (ECONNREFUSED 127.0.0.1:27017)
+• Falsche Datenbank (use vergessen, Daten landen in test)
+• Update ohne $set
+• Groß-/Kleinschreibung, Klammern vergessen
+• Verschachteltes Feld ohne Anführungszeichen
+• deleteMany({}) unbeabsichtigt
