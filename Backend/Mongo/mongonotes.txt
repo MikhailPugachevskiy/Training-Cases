@@ -1,0 +1,11 @@
+Konzept: Mongo
+
+- Bisher lagen Daten in einem Array. Beim Neustart war alles weg.
+- Eine Datenbank speichert Daten dauerhaft (Persistenz) und kann sie schnell einfügen, suchen, ändern und löschen.
+- Eine Datei würde auch speichern, aber Datenbanken sind effizienter, sicherer (Zugriffsrechte) und skalieren besser.
+- SQL-Datenbanken (MySQL, Postgres, SQLite, Oracle) speichern Daten in Tabellen mit festem Schema, Tabellen werden über IDs verknüpft (relational).
+- NoSQL-Datenbanken (MongoDB, CouchDB, Neo4j, Cassandra, Redis) nutzen kein SQL. MongoDB ist eine Dokumentendatenbank: 
+  Daten liegen als Dokumente (JSON-ähnlich) vor, ohne festes Schema, und können verschachtelt sein.
+- Warum MongoDB: weit verbreitet mit Node und Express (MEAN/MERN-Stack), leicht für JavaScript-Kenner, große Community. Es wird empfohlen, 
+  später SQL zusätzlich zu lernen.
+Wichtig ist: CRUD in der Mongo-Shell (Insert, Find, Update, Delete). 
